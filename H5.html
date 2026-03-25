@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>浏阳花炮 · 丝路焰火</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans', sans-serif;
+            background: #0a0806;
+            color: #f5e6d3;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #2b2118 0%, #1a140f 100%);
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* 通用section样式 */
+        section {
+            padding: 2.5rem 1.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1.8rem;
+            background: linear-gradient(135deg, #f9c851, #e09d32);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .section-sub {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #cdb38c;
+            margin-top: -1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* 开屏引导 */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 30% 20%, #4a2a1a, #1c120b);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            z-index: 2;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #ffdd99, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(255,160,0,0.5);
+        }
+
+        .hero .slogan {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #ffe6b3;
+        }
+
+        .hero-btn {
+            margin-top: 2.5rem;
+            background: #d98c2b;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c1a0c;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        /* 时间轴 */
+        .timeline {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 1rem;
+            padding: 1rem 0.5rem;
+            scrollbar-width: thin;
+        }
+        .timeline-item {
+            min-width: 260px;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            padding: 1rem;
+            scroll-snap-align: start;
+            border-left: 4px solid #f3b33d;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .timeline-year {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #f3b33d;
+        }
+        .timeline-desc {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        .popup-tip {
+            background: #e09d32;
+            color: #221c14;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* 工艺网格 */
+        .craft-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .craft-step {
+            background: rgba(255,235,205,0.08);
+            border-radius: 20px;
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .craft-num {
+            width: 40px;
+            height: 40px;
+            background: #d98c2b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .art-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .art-card {
+            flex: 1 1 40%;
+            background: #2d241c;
+            border-radius: 28px;
+            padding: 1rem;
+            text-align: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .art-card img {
+            width: 100%;
+            border-radius: 20px;
+            background: #604020;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        /* 烟花模拟器 */
+        .firework-maker {
+            background: #1f1812;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .control-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        select, button {
+            background: #2e251f;
+            border: 1px solid #dba453;
+            padding: 0.6rem 1rem;
+            border-radius: 40px;
+            color: #ffecb3;
+            font-size: 0.9rem;
+        }
+        .ignite-btn {
+            background: #f0a23b;
+            color: #1f160f;
+            font-weight: bold;
+            border: none;
+        }
+        .firework-stage {
+        width: 100%;
+        /* 这句话是关键：我们将外壳强行锁死在竖屏 9:16 的比例 */
+        /* 既然这是一个手机端的H5项目，竖屏是最合理的适配方案 */
+        aspect-ratio: 9 / 16; 
+        
+        /* 确保在超大屏幕上不要显得无限大，设置一个最大高度 */
+        max-height: 80vh; 
+        
+        margin: 0 auto 20px auto; /* 居中 */
+        border-radius: 32px;
+        background: #000; /* 底色设为纯黑 */
+        
+        border: 2px solid #edbd79; /* 加上金色边框，更有仪式感 */
+        box-shadow: 0 10px 30px rgba(237, 189, 121, 0.15); /* 加上霓虹光影 */
+        
+        overflow: hidden; /* 裁剪所有溢出的内容 */
+        position: relative;
+        
+        /* 确保在这里不要有任何 padding，否则iframe会错位 */
+        padding: 0 !important;
+        }
+
+        /* 确保 iframe 在外壳里绝对撑满，且不接受鼠标拉伸 */
+        .firework-stage iframe {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border: none !important;
+        }
+        .share-quote {
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 10px;
+            background: #38271c;
+            padding: 0.5rem;
+            border-radius: 30px;
+        }
+
+        /* 问答 */
+        .quiz-item {
+            background: rgba(255,220,150,0.1);
+            border-radius: 20px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .quiz-question {
+            font-weight: bold;
+        }
+        .quiz-options {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .quiz-opt {
+            background: #36291f;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .badge {
+            text-align: center;
+            background: #e09d32;
+            color: #1f150b;
+            padding: 12px;
+            border-radius: 60px;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: #0f0b08;
+        }
+        .share-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+        button {
+            background: #c97e2a;
+            border: none;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .fire-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffb347, #ff4d00);
+            pointer-events: none;
+            animation: burst 1s ease-out forwards;
+        }
+        @keyframes burst {
+            0% { transform: scale(0.2) translateY(0); opacity: 1;}
+            100% { transform: scale(1.5) translateY(-80px); opacity: 0;}
+        }
+        .modal {
+            position: fixed;
+            top:0;left:0;width:100%;height:100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+        }
+        .modal-content {
+            background: #2b221b;
+            padding: 1.8rem;
+            border-radius: 32px;
+            max-width: 80%;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- 开屏引导 -->
+    <section class="hero" id="heroSection">
+        <canvas class="hero-canvas" id="heroCanvas"></canvas>
+        <div class="hero-content">
+            <h1>浏阳花炮 · 丝路焰火</h1>
+            <div class="slogan">一火千年，点亮丝路</div>
+            <button class="hero-btn" id="exploreBtn">开启探索 →</button>
+        </div>
+    </section>
+
+    <!-- 历史溯源 -->
+    <section id="history">
+        <h2 class="section-title">🎇 千年花火 · 丝路回响</h2>
+        <div class="timeline" id="timeline">
+            <!-- js动态生成时间轴 -->
+        </div>
+        <div class="section-sub">点击节点查看趣味知识</div>
+    </section>
+
+    <!-- 工艺与艺术 -->
+    <section>
+        <h2 class="section-title">✨ 匠心工序 · 焰火艺术</h2>
+        <div class="craft-grid" id="craftList"></div>
+        <div class="art-grid" id="artWorks"></div>
+    </section>
+
+    <!-- 互动体验区 -->
+    <section>
+        <h2 class="section-title">🎆 指尖烟花 · 定制丝路焰火</h2>
+        <div class="firework-maker">
+            <div class="control-group">
+                <select id="colorSelect">
+                    <option value="红金">🔥 红金</option>
+                    <option value="蓝绿">💧 蓝绿</option>
+                    <option value="七彩">🌈 七彩</option>
+                </select>
+                <select id="heightSelect">
+                    <option value="低空">🎈 低空</option>
+                    <option value="高空">🚀 高空</option>
+                </select>
+            </div>
+            <div class="firework-stage" id="fireworkStage" style="padding: 0; background: transparent;">
+                <iframe id="unityIframe" src="./UnityBuild/index.html" width="100%" height="100%" frameborder="0" scrolling="no" style="border-radius: 32px; pointer-events: auto;"></iframe>
+            </div>
+            <div class="share-quote" id="shareQuote">我的丝路焰火，送给远方的你</div>
+            <button id="saveFireworkBtn" style="margin-top:8px; width:100%">📸 保存焰火图（分享）</button>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 2rem;">📜 花炮知识问答</h2>
+        <div id="quizContainer"></div>
+        <div id="badgeArea"></div>
+    </section>
+
+    <!-- 文创与未来 -->
+   <section style="background: rgba(255, 255, 255, 0.03); border-radius: 24px; padding: 20px; margin: 15px 0; border: 1px solid rgba(237, 189, 121, 0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+        <h2 class="section-title" style="margin-bottom: 20px; font-size: 1.5rem;">🏺 丝路非遗 · 文创焕新</h2>
+        <p style="text-align: center; color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-bottom: 20px; margin-top: -15px;">数字交互融合传统技艺，让浏阳花炮伴随丝路走向世界。</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+            
+            <div style="background: linear-gradient(145deg, #2a2015, #1c150e); border-radius: 12px; padding: 8px; text-align: center; border: 1px solid rgba(237, 189, 121, 0.15);">
+                <img src="./images/product1.jpg" alt="丝路焰火画册" style="width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.5);">
+                <h3 style="color: #edbd79; font-size: 13px; font-weight: bold; margin-bottom: 4px;">焰火文创笔记本</h3>
+                <p style="color: rgba(255,255,255,0.5); font-size: 10px; line-height: 1.3;">这是一本白色的文创笔记本。封面上印有多组水彩风格的彩色烟花图案和横线排版。</p>
+            </div>
+            
+            <div style="background: linear-gradient(145deg, #2a2015, #1c150e); border-radius: 12px; padding: 8px; text-align: center; border: 1px solid rgba(237, 189, 121, 0.15);">
+                <img src="./images/product2.jpg" alt="琉璃吊坠" style="width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.5);">
+                <h3 style="color: #edbd79; font-size: 13px; font-weight: bold; margin-bottom: 4px;">圆形钥匙扣</h3>
+                <p style="color: rgba(255,255,255,0.5); font-size: 10px; line-height: 1.3;">这是两款带有金属链条的圆形钥匙扣。白色的圆牌底座上分别印有不同配色的烟花绽放图案。</p>
+            </div>
+
+            <div style="background: linear-gradient(145deg, #2a2015, #1c150e); border-radius: 12px; padding: 8px; text-align: center; border: 1px solid rgba(237, 189, 121, 0.15);">
+                <img src="./images/product3.jpg" alt="金丝书签" style="width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.5);">
+                <h3 style="color: #edbd79; font-size: 13px; font-weight: bold; margin-bottom: 4px;">烟花纪念邮票</h3>
+                <p style="color: rgba(255,255,255,0.5); font-size: 10px; line-height: 1.3;">这是一版以烟花为主题的纪念邮票。每张白底邮票上都印有不同形状和颜色的焰火几何图形。</p>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="share-buttons">
+            <button id="shareMainBtn">🎁 一键分享 H5</button>
+            <button id="followBtn">🔔 关注浏阳花炮</button>
+        </div>
+        <p style="font-size:0.7rem">📍 浏阳花炮博物馆 | 非遗工坊邀您探访</p>
+    </footer>
+</div>
+
+<script>
+    // ---------- 历史数据 ----------
+    const historyData = [
+        { year:"唐代", desc:"李畋发明爆竹，驱邪纳福，花炮起源。", pop:"李畋被奉为花炮祖师，爆竹最初以竹筒烧竹发声。" },
+        { year:"明清", desc:"成为宫廷贡品，浏阳花炮名扬天下。", pop:"清代浏阳已有‘花炮庙会’，专供庆典。" },
+        { year:"近代", desc:"远销海外，获巴拿马万国博览会金奖。", pop:"浏阳花炮占全球市场份额80%，‘一带一路’重要文化商品。" },
+        { year:"今日", desc:"融入‘一带一路’，数字烟花创新。", pop:"环保烟花+无人机编队，让世界看到中国浪漫。" }
+    ];
+    const crafts = [
+        { name:"选纸", detail:"选用浏阳本地韧皮纸，柔韧耐温。" },
+        { name:"制筒", detail:"手工卷筒，保证烟花强度。" },
+        { name:"装药", detail:"秘传烟火药，色彩饱和。" },
+        { name:"编结", detail:"编织组合，呈现立体造型。" }
+    ];
+    const artWorks = [
+        { name:"牡丹盛开", img:"🌺", desc:"国色天香，富贵吉祥" },
+        { name:"孔雀开屏", img:"🦚", desc:"百鸟朝凤，绚烂夺目" },
+        { name:"丝路驼队", img:"🐫", desc:"大漠风情，文明交融" }
+    ];
+    // 题库
+    const quiz = [
+        { q:"浏阳花炮最早起源于哪个朝代？", options:["唐代","宋代","明代"], answer:0 },
+        { q:"以下哪道工序是浏阳花炮的核心手工技艺？", options:["装药","编结","选纸"], answer:1 },
+        { q:"浏阳花炮在哪一届巴拿马万国博览会获奖？", options:["1915年","1925年","1935年"], answer:0 },
+        { q:"传统烟花红色主要象征什么？", options:["喜庆","丰收","智慧"], answer:0 },
+        { q:"‘一带一路’背景下，浏阳花炮创新的方向是？", options:["环保烟花","数字烟花","以上都是"], answer:2 }
+    ];
+    let quizScore = 0;
+    let quizAnswered = new Array(quiz.length).fill(false);
+
+    // 辅助函数
+    function buildTimeline() {
+        const container = document.getElementById('timeline');
+        container.innerHTML = historyData.map((item, idx) => `
+            <div class="timeline-item" data-idx="${idx}">
+                <div class="timeline-year">${item.year}</div>
+                <div class="timeline-desc">${item.desc}</div>
+                <div class="popup-tip">📜 点击看故事</div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.timeline-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const idx = el.dataset.idx;
+                alert(`✨ 趣味知识：${historyData[idx].pop}`);
+                // 烟花特效点缀
+                createBurstEffect(e.clientX, e.clientY);
+            });
+        });
+    }
+
+    function buildCrafts() {
+        const container = document.getElementById('craftList');
+        container.innerHTML = crafts.map((c, i) => `
+            <div class="craft-step">
+                <div class="craft-num">${i+1}</div>
+                <div><strong>${c.name}</strong><br>${c.detail}</div>
+            </div>
+        `).join('');
+    }
+    function buildArtWorks() {
+        const container = document.getElementById('artWorks');
+        container.innerHTML = artWorks.map(art => `
+            <div class="art-card" data-name="${art.name}">
+                <div style="font-size:3rem">${art.img}</div>
+                <div>${art.name}</div>
+                <small>${art.desc}</small>
+            </div>
+        `).join('');
+        document.querySelectorAll('.art-card').forEach(card => {
+            card.addEventListener('click', () => {
+                alert(`🎆 ${card.dataset.name} · 创意灵感源自丝路文化，燃放时如画卷展开。`);
+            });
+        });
+    }
+
+    // 烟花模拟动画
+    function createFireworkExplosion(container, colorTheme) {
+        const rect = container.getBoundingClientRect();
+        const centerX = rect.width/2;
+        const centerY = rect.height/2;
+        const colors = colorTheme === '红金' ? ['#ff4d00','#ffbb33'] : (colorTheme === '蓝绿' ? ['#2ecc71','#3498db'] : ['#ff66cc','#ffff66','#33ff66']);
+        for(let i=0;i<40;i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('fire-particle');
+            const angle = Math.random() * 2 * Math.PI;
+            const rad = Math.random() * 60;
+            const x = centerX + Math.cos(angle)*rad;
+            const y = centerY + Math.sin(angle)*rad;
+            particle.style.left = x+'px';
+            particle.style.top = y+'px';
+            particle.style.background = colors[Math.floor(Math.random()*colors.length)];
+            container.appendChild(particle);
+            setTimeout(() => particle.remove(), 1000);
+        }
+    }
+
+    function initFireworkSimulator() {
+        const color = document.getElementById('colorSelect');
+        const heightVal = document.getElementById('heightSelect');
+        const quoteDiv = document.getElementById('shareQuote');
+        const unityIframe = document.getElementById('unityIframe');
+
+        function sendToUnity(methodName, value) {
+            if (unityIframe && unityIframe.contentWindow && unityIframe.contentWindow.unityInstance) 
+            {
+                unityIframe.contentWindow.unityInstance.SendMessage('Controller', methodName, value);}
+        }
+
+        function syncDataToUnity() {
+            const colorTxt = color.value;
+            const heightTxt = heightVal.value;
+
+            let colorIdx = colorTxt === '蓝绿' ? 1 : (colorTxt === '七彩' ? 2 : 0);
+            sendToUnity('JS_SetColor', colorIdx);
+
+            let isHigh = heightTxt === '高空' ? 1 : 0;
+            sendToUnity('JS_SetHeight', isHigh);
+
+            quoteDiv.innerText = `我的丝路焰火 · ${colorTxt}，送给远方的你！`;
+        }
+
+        color.addEventListener('change', syncDataToUnity);
+        heightVal.addEventListener('change', syncDataToUnity);
+
+        setTimeout(syncDataToUnity, 1000);
+
+        document.getElementById('saveFireworkBtn').addEventListener('click', () => {
+            alert("📸 长按屏幕即可保存当前焰火画面（截图分享），让丝路焰火传遍世界🌍");
+        });
+    }
+
+    // 构建问答
+    function buildQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = quiz.map((item, idx) => `
+            <div class="quiz-item" data-qidx="${idx}">
+                <div class="quiz-question">${idx+1}. ${item.q}</div>
+                <div class="quiz-options">
+                    ${item.options.map((opt, optIdx) => `<span class="quiz-opt" data-optidx="${optIdx}">${opt}</span>`).join('')}
+                </div>
+                <div class="quiz-feedback" style="font-size:0.8rem; margin-top:6px;"></div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.quiz-item').forEach(item => {
+            const qidx = parseInt(item.dataset.qidx);
+            const opts = item.querySelectorAll('.quiz-opt');
+            const fbDiv = item.querySelector('.quiz-feedback');
+            opts.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    if(quizAnswered[qidx]) {
+                        fbDiv.innerText = '你已经答过本题啦！';
+                        return;
+                    }
+                    const selected = parseInt(opt.dataset.optidx);
+                    const correct = quiz[qidx].answer;
+                    if(selected === correct) {
+                        fbDiv.innerHTML = '✅ 正确！';
+                        quizScore++;
+                    } else {
+                        fbDiv.innerHTML = `❌ 错误，正确答案是：${quiz[qidx].options[correct]}`;
+                    }
+                    quizAnswered[qidx] = true;
+                    updateBadge();
+                });
+            });
+        });
+    }
+    function updateBadge() {
+        const correctCount = quizAnswered.filter((v,i)=> {
+            const fbDiv = document.querySelector(`.quiz-item[data-qidx="${i}"] .quiz-feedback`);
+            return fbDiv && fbDiv.innerHTML.includes('正确');
+        }).length;
+        const area = document.getElementById('badgeArea');
+        if(correctCount >= 3) {
+            area.innerHTML = `<div class="badge">🏅 恭喜获得「丝路焰火传承人」电子徽章 长按保存🏅</div>`;
+        } else {
+            area.innerHTML = correctCount>0 ? `<div class="badge">🎯 已答对${correctCount}题，再答对${3-correctCount}题得徽章</div>` : '';
+        }
+    }
+
+    // 开屏烟花canvas + 滑动/点击跳转
+    function initHeroCanvas() {
+        const canvas = document.getElementById('heroCanvas');
+        const ctx = canvas.getContext('2d');
+        let w = window.innerWidth;
+        let h = window.innerHeight;
+        canvas.width = w; canvas.height = h;
+        let particles = [];
+        for(let i=0;i<50;i++) {
+            particles.push({x:Math.random()*w, y:Math.random()*h, radius:2, alpha:Math.random(), vy:Math.random()*1+0.5});
+        }
+        function draw() {
+            if(!ctx) return;
+            ctx.clearRect(0,0,w,h);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255, 180, 70, ${p.alpha*0.6})`;
+                ctx.fill();
+                p.y -= p.vy;
+                if(p.y<0) p.y = h;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+        window.addEventListener('resize', ()=>{
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            w = canvas.width; h=canvas.height;
+        });
+    }
+    function createBurstEffect(x,y) {
+        // 简单反馈，全局可用
+        const div = document.createElement('div');
+        div.style.position='fixed'; div.style.left=x+'px'; div.style.top=y+'px';
+        div.style.width='10px'; div.style.height='10px'; div.style.borderRadius='50%';
+        div.style.background='orange'; div.style.pointerEvents='none'; div.style.zIndex=9999;
+        document.body.appendChild(div);
+        setTimeout(()=>div.remove(),300);
+    }
+
+    // 全局分享模拟
+    document.getElementById('shareMainBtn')?.addEventListener('click', ()=>{
+        alert('✨ 分享「浏阳花炮·丝路焰火」H5，让丝路友人感受中国浪漫 ✨\n（实际可接入微信/微博分享SDK）');
+    });
+    document.getElementById('followBtn')?.addEventListener('click', ()=>{
+        alert('关注浏阳花炮官方公众号，获取更多非遗精彩');
+    });
+
+    // 主入口
+    window.onload = () => {
+        initHeroCanvas();
+        buildTimeline();
+        buildCrafts();
+        buildArtWorks();
+        initFireworkSimulator();
+        buildQuiz();
+        const explore = document.getElementById('exploreBtn');
+        const heroSec = document.getElementById('heroSection');
+        explore.addEventListener('click', () => {
+            heroSec.style.display = 'none';
+            document.getElementById('history').scrollIntoView({ behavior: 'smooth' });
+        });
+        // 兼容滑动也可以关闭引导
+        let touchStart = 0;
+        heroSec.addEventListener('touchstart', e=>{touchStart = e.touches[0].clientY;});
+        heroSec.addEventListener('touchend', e=>{
+            if(touchStart - (e.changedTouches[0].clientY) > 50) {
+                heroSec.style.display = 'none';
+                document.getElementById('history').scrollIntoView({behavior:'smooth'});
+            }
+        });
+    };
+</script>
+</body>
+</html>
