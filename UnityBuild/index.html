@@ -52,12 +52,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Build.loader.js";
+      var loaderUrl = buildUrl + "/TemplateData.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Build.data",
-        frameworkUrl: buildUrl + "/Build.framework.js",
-        codeUrl: buildUrl + "/Build.wasm",
+        dataUrl: buildUrl + "/TemplateData.data",
+        frameworkUrl: buildUrl + "/TemplateData.framework.js",
+        codeUrl: buildUrl + "/TemplateData.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "liuyangyanhua",
@@ -120,7 +120,7 @@
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
-                window.unityInstance = unityInstance;
+                  window.unityInstance = unityInstance;
               }).catch((message) => {
                 alert(message);
               });
